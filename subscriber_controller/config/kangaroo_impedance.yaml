@@ -1,0 +1,32 @@
+# Joint impedance of the subscriber_controller, per joint. Loaded by launch/kangaroo_subscriber_controller.launch into
+# /subscriber_controller/joints, after PAL's local joint control, so these values replace PAL's
+# (kangaroo_controller_configuration/config/local_joint_control/impedance_control/<joint>.yaml).
+#
+# With direct_impedance_control (the launch's default) each joint applies
+#     tau = stiffness_factor (q_des - q) + damping_factor (qd_des - qd) + effort
+# with q_des, qd_des and effort from /subscriber_controller/desired_state.
+#   stiffness_factor: K, Nm/rad
+#   damping_factor:   D, Nm s/rad
+# K = D = 0: only the effort of desired_state drives the joint (send at least its gravity torque, or the arm falls).
+#
+# Read when the controller loads: restart the controller after editing. Any joint of the robot can be added the same
+# way (leg_*, pelvis_*); a joint left out keeps PAL's value. Another file: launch with impedance_file:=<path>;
+# PAL's values only: impedance_file:=none.
+
+# Right arm. PAL's values: K 40 (joints 1-2), 20 (joints 3-7); D 1
+arm_right_1_joint: {impedance_params: {stiffness_factor: 20.0, damping_factor: 0.5}}
+arm_right_2_joint: {impedance_params: {stiffness_factor: 20.0, damping_factor: 0.5}}
+arm_right_3_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_right_4_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_right_5_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_right_6_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_right_7_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+
+# Left arm: PAL's values
+arm_left_1_joint: {impedance_params: {stiffness_factor: 20.0, damping_factor: 0.5}}
+arm_left_2_joint: {impedance_params: {stiffness_factor: 20.0, damping_factor: 0.5}}
+arm_left_3_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_left_4_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_left_5_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_left_6_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}
+arm_left_7_joint: {impedance_params: {stiffness_factor: 10.0, damping_factor: 0.5}}

@@ -1,0 +1,13 @@
+<launch>
+<!--
+  <rosparam command="load" file="$(find kangaroo_controller_configuration)/config/joint_trajectory_controllers/position/gripper_controller.yaml" />
+
+  <node name="grasp_position_spawner" pkg="controller_manager" type="spawner" output="screen"
+        required="true" args="gripper_left_controller gripper_right_controller" /> -->
+
+  <rosparam command="load" file="$(find subscriber_controller)/config/kangaroo_effort_gripper.yaml" />
+
+  <node name="grasp_effort_spawner" pkg="controller_manager" type="spawner" output="screen"
+        required="true" args="gripper_left_current_controller gripper_right_current_controller" />
+
+</launch>

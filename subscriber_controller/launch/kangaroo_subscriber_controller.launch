@@ -19,6 +19,9 @@
   <arg name="disable_safety_for_joints" default="['leg_left_4_joint','leg_left_5_joint','leg_right_4_joint','leg_right_5_joint']"/>
   <arg name="config_pkg" default="subscriber_controller"/>
   <arg name="spawn_controller" default="true"/>
+  <!-- Joint impedance per joint (stiffness_factor K, damping_factor D), replacing PAL's: see the file.
+       impedance_file:=none: PAL's values only. -->
+  <arg name="impedance_file" default="$(find subscriber_controller)/config/kangaroo_impedance.yaml"/>
 
   <rosparam command="delete" param="/$(arg controller_name)" />
   
@@ -46,6 +49,10 @@
     <arg name="local_joint_control_pelvis" default="$(arg local_joint_control_pelvis)"/>
     <arg name="local_joint_control_arms" default="$(arg local_joint_control_arms)"/>
   </include>
+
+  <!-- After the include, so the file's values replace PAL's impedance_control/<joint>.yaml -->
+  <rosparam if="$(eval arg('impedance_file') not in ('', 'none'))" command="load" file="$(arg impedance_file)"
+            ns="$(arg controller_name)/joints"/>
 
   <!-- Spawn controller -->
   <node if="$(arg spawn_controller)" name="subscriber_controller_spawner"
