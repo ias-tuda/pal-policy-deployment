@@ -13,6 +13,7 @@ ROS packages to run mjlab RL policies on PAL's Kangaroo robot, in simulation and
 | Package | What it does |
 | --- | --- |
 | [`pal_policy_deployer`](pal_policy_deployer/README.md) | Runs the ONNX policy: inferer, robots and tasks, supervisor, recorder. **Start here.** |
+| [`pal_policy_client`](pal_policy_client/README.md) | Runs a LeRobot policy from the policy server (gRPC) on Kangaroo. Experimental. |
 | [`policy_web_control`](policy_web_control/README.md) | Phone page to start, stop and home the policy and to label recorded episodes. |
 | [`pal_training_ik`](pal_training_ik/README.md) | IK for the older end-effector grasp policy (7 raw actions to joint targets). |
 | [`pal_gravity_compensation`](pal_gravity_compensation/README.md) | Adds gravity feedforward torque to the arm commands. |

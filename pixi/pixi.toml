@@ -29,6 +29,12 @@ make = "*"
 git = "*"
 ninja = "*"
 pkg-config = "*"
+# pal_policy_client: the LeRobot policy server's gRPC transport. The generated services_pb2.py
+# needs protobuf's runtime_version (>= 5); robot_client runs with grpcio 1.8x / protobuf 6.33.
+grpcio = ">=1.67.1,<2"
+protobuf = ">=5.28"
+py-opencv = "*"
+pyyaml = "*"
 
 [activation]
 scripts = ["scripts/activate.sh"]

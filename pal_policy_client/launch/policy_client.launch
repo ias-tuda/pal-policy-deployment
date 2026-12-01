@@ -1,0 +1,8 @@
+<launch>
+  <arg name="config" default="$(find pal_policy_client)/config/kangaroo_left_arm.example.yaml"/>
+  <arg name="publish_commands" default="false"/>
+  <node pkg="pal_policy_client" type="policy_client_node.py" name="pal_policy_client" output="screen">
+    <param name="config" value="$(arg config)"/>
+    <param name="publish_commands" value="$(arg publish_commands)"/>
+  </node>
+</launch>

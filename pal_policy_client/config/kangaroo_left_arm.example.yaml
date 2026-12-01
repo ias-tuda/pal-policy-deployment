@@ -1,0 +1,58 @@
+# Template: a LeRobot policy on the policy server driving Kangaroo's left arm and jaw.
+# The observation keys, shapes and the action layout must match what the checkpoint was trained
+# on (its config.json: input_features / output_features). Everything marked TODO depends on it.
+frequency: 30.0               # Hz, the policy's control rate (the training data's fps)
+server_address: "127.0.0.1:8080"   # TODO: the policy server PC
+max_observation_age: 0.5      # s; older features block the observation
+
+policy:
+  policy_type: xvla           # TODO
+  pretrained_name_or_path: /path/on/the/policy/server/checkpoints/last/pretrained_model   # TODO
+  actions_per_chunk: 24
+  policy_device: cuda:0
+  task: Pick and Place        # the language instruction
+  # lerobot_features: {...}   # only if the server needs them
+
+# Module names the server unpickles the wire classes from (robot_client's defaults).
+wire:
+  observation_module: franka_client.client
+  policy_config_module: lerobot_utils
+
+mappings:
+  "observation.state":        # TODO: what the checkpoint's state is
+    - topic: /joint_states
+      msgtype: sensor_msgs/JointState
+      fields: [position]
+      joint_names: [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint, arm_left_4_joint,
+                    arm_left_5_joint, arm_left_6_joint, arm_left_7_joint, gripper_left_finger_joint]
+  "observation.images.torso_front":   # TODO: camera names and topics of the checkpoint
+    topic: /torso_front_rgbd_camera/color/image_raw
+    msgtype: sensor_msgs/Image
+    encoding: rgb8
+    center_crop: true
+    resize: [224, 224]
+
+# Where the joint targets go: the same topics as pal_policy_inferer (config/robots/left_arm_gravcomp.yaml).
+command:
+  joint_state_topic: /joint_states
+  preview_topic: /pal_policy/desired_state
+  command_topic: /pal_grasp/desired_state_uncompensated   # the gravity bridge
+  publish_commands: false     # true (or _publish_commands:=true) moves the robot
+
+actions:                      # TODO: the checkpoint's action layout
+  - type: joints
+    start_idx: 0
+    end_idx: 7
+    joint_names: [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint, arm_left_4_joint,
+                  arm_left_5_joint, arm_left_6_joint, arm_left_7_joint]
+    mode: absolute            # absolute | delta (added to the running target)
+    scale: 1.0
+    lower: [-2.356191, -0.955564, -2.356191, -0.955564, -2.356191, -1.640613, -2.356191]
+    upper: [2.356191, 2.264564, 2.356191, 2.264564, 2.356191, 2.757624, 2.356191]
+  - type: gripper
+    start_idx: 7
+    end_idx: 8
+    joint_names: [gripper_left_finger_joint]
+    open: [0.048]             # action 0
+    closed: [0.902]           # action 1
+    binary: false

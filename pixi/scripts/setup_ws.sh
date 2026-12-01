@@ -20,7 +20,7 @@ checkout ros_control_noetic "$ROS_CONTROL" 6b9fd8b3605e047ae1b925857c92998074c80
 checkout pal_statistics https://github.com/pal-robotics/pal_statistics.git a5b028b8472c7aad6f74dc489e397ad854c514b4  # 1.5.2
 
 for p in pal_gravity_compensation pal_training_ik pal_policy_deployer policy_web_control \
-         kangaroo_doctor kangaroo_camera_calibration; do
+         kangaroo_doctor kangaroo_camera_calibration pal_policy_client; do
   ln -sfn "$REPO/$p" "$WS/src/$p"
 done
 ln -sfn "$WS/deps/moveit_msgs" "$WS/src/moveit_msgs"
