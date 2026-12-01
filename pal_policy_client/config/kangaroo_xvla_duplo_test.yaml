@@ -1,0 +1,81 @@
+# The Franka X-VLA duplo checkpoint, fed from Kangaroo: a PIPELINE TEST, not a working policy.
+#
+# The same checkpoint as universal_robot_ws src/robot_client/config/franka_bimanual/policy_client.yaml
+# (right Franka arm, ZED cameras, 60 episodes). This file sends Kangaroo data in the same layout,
+# so the server accepts it and returns actions: it tests the connection, the rates and the
+# command topics. The actions mean nothing for Kangaroo (other arm, other cameras, other joint
+# ranges), so keep publish_commands false and only watch /pal_policy/desired_state.
+#
+#   roslaunch pal_policy_client policy_client.launch config:=$(rospack find pal_policy_client)/config/kangaroo_xvla_duplo_test.yaml
+#   rosservice call /pal_policy_client/start
+
+frequency: 50.0               # Hz, as the checkpoint (50 Hz training data)
+policy_inference_fps: 8.0     # Hz, the server's inference rate (as the Franka config)
+server_address: "127.0.0.1:8080"   # TODO: the policy server PC as seen from the Kangaroo control PC
+max_observation_age: 0.5
+
+policy:
+  policy_type: xvla
+  # On the policy server PC; the server loads it, this computer never opens it.
+  pretrained_name_or_path: "/home/csil/projects/bimanual/policy_server/policy_ckpts/xvla_pick_and_place_duplo_delta_joint_50hz_60ep_2026-04-17_13-58-22/checkpoints/last/pretrained_model"
+  actions_per_chunk: 24
+  policy_device: cuda:0
+  task: Pick and Place
+
+wire:
+  observation_module: franka_client.client
+  policy_config_module: lerobot_utils
+
+mappings:
+  # Franka: 7 arm positions + 7 arm velocities, then the gripper position (15 values).
+  "observation.state":
+    - topic: /joint_states
+      msgtype: sensor_msgs/JointState
+      fields: [position, velocity]
+      joint_names: [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint, arm_left_4_joint,
+                    arm_left_5_joint, arm_left_6_joint, arm_left_7_joint]
+    - topic: /joint_states
+      msgtype: sensor_msgs/JointState
+      fields: [position]
+      joint_names: [gripper_left_finger_joint]
+  # Franka: image = zed_middle (scene), image2 = zed_right_arm (wrist). Kangaroo has no wrist
+  # camera; the two torso RGB-D cameras stand in.
+  "observation.images.image":
+    topic: /torso_front_rgbd_camera/color/image_raw
+    msgtype: sensor_msgs/Image
+    encoding: rgb8
+    center_crop: true
+    resize: [224, 224]
+  "observation.images.image2":
+    topic: /waist_front_rgbd_camera/color/image_raw
+    msgtype: sensor_msgs/Image
+    encoding: rgb8
+    center_crop: true
+    resize: [224, 224]
+
+command:
+  joint_state_topic: /joint_states
+  preview_topic: /pal_policy/desired_state
+  command_topic: /pal_grasp/desired_state_uncompensated
+  publish_commands: false     # leave off: this checkpoint was never trained on Kangaroo
+
+actions:
+  # Franka DeltaJoint: the safety layer reads it as joint velocities (rad/s). As position targets
+  # at 50 Hz: target += dq / 50.
+  - type: joints
+    start_idx: 0
+    end_idx: 7
+    joint_names: [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint, arm_left_4_joint,
+                  arm_left_5_joint, arm_left_6_joint, arm_left_7_joint]
+    mode: delta
+    scale: 0.02
+    lower: [-2.356191, -0.955564, -2.356191, -0.955564, -2.356191, -1.640613, -2.356191]
+    upper: [2.356191, 2.264564, 2.356191, 2.264564, 2.356191, 2.757624, 2.356191]
+  # Franka GripperAbsolute: the value times 1.1 is the rh_r1 target (0 = open).
+  - type: gripper
+    start_idx: 7
+    end_idx: 8
+    joint_names: [gripper_left_finger_joint]
+    scale: 1.1
+    open: [0.048]
+    closed: [0.902]

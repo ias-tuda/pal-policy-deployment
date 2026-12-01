@@ -21,6 +21,7 @@ Config (``actions:``), one entry per slice of the action vector:
       open: [0.048]            # target for action 0 (open)
       closed: [0.902]          # target for action 1 (closed)
       binary: false            # true: threshold at 0.5 instead of interpolating
+      scale: 1.0               # applied to the action first (robot_client's scale_factor)
 """
 
 from __future__ import annotations
@@ -60,18 +61,19 @@ class JointSlice:
 
 class GripperSlice:
     def __init__(self, start_idx: int, end_idx: int, joint_names: list, open, closed,
-                 binary: bool = False, **_):
+                 binary: bool = False, scale: float = 1.0, **_):
         self.start, self.end = int(start_idx), int(end_idx)
         self.joint_names = list(joint_names)
         self.open = np.asarray(open, dtype=np.float64)
         self.closed = np.asarray(closed, dtype=np.float64)
         self.binary = bool(binary)
+        self.scale = float(scale)
 
     def seed(self, measured: dict) -> None:
         pass
 
     def targets(self, action: np.ndarray) -> np.ndarray:
-        a = np.asarray(action[self.start:self.end], dtype=np.float64)
+        a = np.asarray(action[self.start:self.end], dtype=np.float64) * self.scale
         a = (a > 0.5).astype(np.float64) if self.binary else np.clip(a, 0.0, 1.0)
         return self.open + a * (self.closed - self.open)
 
