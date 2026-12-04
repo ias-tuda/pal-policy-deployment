@@ -24,7 +24,7 @@
   <arg name="impedance_file" default="$(find subscriber_controller)/config/kangaroo_impedance.yaml"/>
 
   <rosparam command="delete" param="/$(arg controller_name)" />
-  
+
   <rosparam command="load" file="$(find subscriber_controller)/config/kangaroo_subscriber_controller.yaml" />
 
   <rosparam command="load"
@@ -58,5 +58,11 @@
   <node if="$(arg spawn_controller)" name="subscriber_controller_spawner"
         pkg="controller_manager" type="spawner" output="screen"
         args="$(arg controller_name)" />
+
+  <!-- Gripper controller -->
+  <rosparam command="load" file="$(find subscriber_controller)/config/kangaroo_effort_gripper.yaml" />
+
+  <node name="grasp_effort_spawner" pkg="controller_manager" type="spawner" output="screen"
+        required="true" args="gripper_left_current_controller gripper_right_current_controller" />
 
 </launch>
